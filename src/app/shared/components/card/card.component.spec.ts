@@ -22,7 +22,7 @@ describe('CardComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  fit('deve renderizar o produto no template', () => {
+  it('deve renderizar o produto no template', () => {
     const product: Product = {
       id: 1,
       title: 'Product',
@@ -46,5 +46,58 @@ describe('CardComponent', () => {
     expect(productTitle.textContent).toContain(product.title);
     expect(productDescription.textContent).toContain(product.description);
     expect(productPrice.textContent).toContain(product.price);
+  });
+
+  it('deve emitir o evento onDelete quando clicar no delete', () => {
+    const product: Product = {
+      id: 2,
+      title: 'Product 2',
+      description: 'Description 2',
+      price: '2000',
+      category: 'Category 2',
+      image: 'src/assets/image.png',
+    };
+
+    component.product = product;
+    fixture.detectChanges();
+
+    const spy = spyOn(component.onDelete, 'emit');
+
+    component.isManagable = true;
+
+    fixture.detectChanges();
+
+    const managableElement = fixture.debugElement.query(
+      By.css('span'),
+    ).nativeElement;
+    expect(managableElement).not.toBeNull();
+
+    component.onDeleteClick();
+    expect(spy).toHaveBeenCalledWith(product);
+  });
+
+  it('deve emitir o evento onEdit quando onEditClick for chamado', () => {
+    const product: Product = {
+      id: 2,
+      title: 'Samsung s22',
+      category: 'eletronics',
+      description: 'Smartphone',
+      price: '1000',
+      image: 'src/samsung-s22.png',
+    };
+
+    const spy = spyOn(component.onEdit, 'emit');
+    component.product = product;
+    component.isManagable = true;
+
+    fixture.detectChanges();
+
+    const managableElement = fixture.debugElement.query(
+      By.css('span'),
+    ).nativeElement;
+    expect(managableElement).not.toBeNull();
+
+    component.onEditClick();
+    expect(spy).toHaveBeenCalledWith(product);
   });
 });
