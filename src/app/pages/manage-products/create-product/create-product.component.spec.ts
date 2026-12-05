@@ -11,6 +11,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { Observable, of } from 'rxjs';
+import { CreateProductApiService } from './services/create-product-api.service';
+import { CreateProductService } from './services/create-product.service';
+
+class MockCreateProductApiService {
+  getAllCategories(): Observable<string[]> {
+    return of(['electronics', "men's clothing", 'jewelery']);
+  }
+}
 
 describe('CreateProductComponent', () => {
   let component: CreateProductComponent;
@@ -31,10 +40,23 @@ describe('CreateProductComponent', () => {
         CreateProductComponent,
       ],
       providers: [
+        CreateProductService,
+        CreateProductApiService,
         { provide: MatDialogRef, useValue: {} },
         { provide: MAT_DIALOG_DATA, useValue: null },
       ],
     }).compileComponents();
+
+    TestBed.overrideComponent(CreateProductComponent, {
+      set: {
+        providers: [
+          {
+            provide: CreateProductApiService,
+            useClass: MockCreateProductApiService,
+          },
+        ],
+      },
+    });
 
     fixture = TestBed.createComponent(CreateProductComponent);
     component = fixture.componentInstance;
@@ -45,13 +67,8 @@ describe('CreateProductComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  fit('deve listar as categorias', () => {
-    const categories = [
-      `electronics`,
-      `jewelery`,
-      `men's clothing`,
-      `women's clothing`,
-    ];
+  it('deve listar as categorias', () => {
+    const categories = ['electronics', "men's clothing", 'jewelery'];
     component.categories$.subscribe((result) => {
       expect(categories).toEqual(result);
     });
