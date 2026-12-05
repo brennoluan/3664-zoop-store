@@ -14,6 +14,21 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { Observable, of } from 'rxjs';
 import { CreateProductApiService } from './services/create-product-api.service';
 import { CreateProductService } from './services/create-product.service';
+import { Product } from '../../../types/product.inteface';
+import { BASE64_IMAGE } from '../../../shared/mocks/base-image.mock';
+
+const productMock: Product = {
+  id: 1,
+  title: 'Produto',
+  description: 'Descrição',
+  category: 'Categoria',
+  price: '10',
+  image: BASE64_IMAGE,
+};
+
+const dialogRefMock = {
+  close: jasmine.createSpy('close'),
+};
 
 class MockCreateProductApiService {
   getAllCategories(): Observable<string[]> {
@@ -24,6 +39,7 @@ class MockCreateProductApiService {
 describe('CreateProductComponent', () => {
   let component: CreateProductComponent;
   let fixture: ComponentFixture<CreateProductComponent>;
+  let createProductService: CreateProductService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -42,8 +58,8 @@ describe('CreateProductComponent', () => {
       providers: [
         CreateProductService,
         CreateProductApiService,
-        { provide: MatDialogRef, useValue: {} },
-        { provide: MAT_DIALOG_DATA, useValue: null },
+        { provide: MatDialogRef, useValue: dialogRefMock },
+        { provide: MAT_DIALOG_DATA, useValue: productMock },
       ],
     }).compileComponents();
 
@@ -58,6 +74,7 @@ describe('CreateProductComponent', () => {
       },
     });
 
+    createProductService = TestBed.inject(CreateProductService);
     fixture = TestBed.createComponent(CreateProductComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -71,6 +88,38 @@ describe('CreateProductComponent', () => {
     const categories = ['electronics', "men's clothing", 'jewelery'];
     component.categories$.subscribe((result) => {
       expect(categories).toEqual(result);
+    });
+  });
+
+  it('deve verificar se o formulario esta preenchido com as informacoes do produto', () => {
+    expect(component.formGroup.get('id')?.value).toEqual(productMock.id);
+    expect(component.formGroup.get('title')?.value).toEqual(productMock.title);
+    expect(component.formGroup.get('description')?.value).toEqual(
+      productMock.description,
+    );
+    expect(component.formGroup.get('category')?.value).toEqual(
+      productMock.category,
+    );
+    expect(component.formGroup.get('price')?.value).toEqual(productMock.price);
+  });
+
+  it('deve chamar o metodo close ao clicar no botao cancelar', () => {
+    component.onCancelClick();
+    expect(dialogRefMock.close).toHaveBeenCalled();
+  });
+
+  fit('deve chamar o método save do createProductService ao enviar o formulário', () => {
+    spyOn(createProductService, 'save').and.returnValue(Promise.resolve());
+    const evento = {
+      target: {
+        files: [new File([''], 'imagem.jpeg', { type: 'image/jpeg' })],
+      },
+    };
+    component.onImageSelected(evento);
+    component.onSubmitForm();
+    fixture.detectChanges();
+    fixture.whenStable().then(() => {
+      expect(createProductService.save).toHaveBeenCalled();
     });
   });
 });
