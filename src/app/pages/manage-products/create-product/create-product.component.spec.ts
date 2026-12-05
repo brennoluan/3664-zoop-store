@@ -32,7 +32,7 @@ class MockCreateProductApiService {
   }
 }
 
-fdescribe('CreateProductComponent', () => {
+describe('CreateProductComponent', () => {
   let component: CreateProductComponent;
   let fixture: ComponentFixture<CreateProductComponent>;
   let createProductService: CreateProductService;
