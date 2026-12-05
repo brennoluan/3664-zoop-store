@@ -27,7 +27,7 @@ const MODULES = [
 
 const COMPONENTS = [BannerComponent, SearchComponent, CardComponent];
 
-const productsMock = [
+const baseProductsMock = [
   {
     id: 1,
     title: 'Produto A',
@@ -45,6 +45,8 @@ const productsMock = [
     image: 'image.png',
   },
 ];
+
+let productsMock = [...baseProductsMock];
 
 const data = {} as any;
 
@@ -72,6 +74,8 @@ describe('SearchProductsComponent', () => {
   let productsService: ProductsService;
 
   beforeEach(async () => {
+    productsMock = [...baseProductsMock];
+
     await TestBed.configureTestingModule({
       imports: [...MODULES, ...COMPONENTS, SearchProductsComponent],
       providers: [
