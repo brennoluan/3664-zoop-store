@@ -12,7 +12,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
-fdescribe('CreateProductComponent', () => {
+describe('CreateProductComponent', () => {
   let component: CreateProductComponent;
   let fixture: ComponentFixture<CreateProductComponent>;
 
@@ -43,5 +43,17 @@ fdescribe('CreateProductComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  fit('deve listar as categorias', () => {
+    const categories = [
+      `electronics`,
+      `jewelery`,
+      `men's clothing`,
+      `women's clothing`,
+    ];
+    component.categories$.subscribe((result) => {
+      expect(categories).toEqual(result);
+    });
   });
 });
