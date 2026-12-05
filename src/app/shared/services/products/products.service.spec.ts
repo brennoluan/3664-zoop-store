@@ -62,7 +62,7 @@ const productStorage: Product[] = [
   },
 ];
 
-fdescribe('ProductsService', () => {
+describe('ProductsService', () => {
   let service: ProductsService;
   let productsApiServiceMock: ProductsApiServiceMock;
   let storageServiceMock: StorageServiceMock;
