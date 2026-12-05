@@ -7,15 +7,11 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-card',
   standalone: true,
-  imports: [
-    CommonModule,
-    MatIconModule
-  ],
+  imports: [CommonModule, MatIconModule],
   templateUrl: './card.component.html',
-  styleUrl: './card.component.scss'
+  styleUrl: './card.component.scss',
 })
 export class CardComponent {
-
   @Input()
   product: Product | null = null;
 
@@ -27,10 +23,10 @@ export class CardComponent {
   @Output() onEdit = new EventEmitter<Product | null>();
 
   onDeleteClick(): void {
-    this.onDelete.emit(this.product)
+    this.onDelete.emit(this.product);
   }
 
   onEditClick(): void {
-    this.onEdit.emit(this.product)
+    this.onEdit.emit(this.product);
   }
 }
