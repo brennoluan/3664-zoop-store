@@ -113,8 +113,12 @@ describe('CreateProductComponent', () => {
     expect(dialogRefMock.close).toHaveBeenCalled();
   });
 
-  it('deve chamar o método save do createProductService ao enviar o formulário', () => {
-    spyOn(createProductService, 'save').and.returnValue(Promise.resolve());
+  it('deve chamar o método save do createProductService ao enviar o formulário', (done: DoneFn) => {
+    const saveSpy = spyOn(createProductService, 'save').and.callFake(() => {
+      expect(saveSpy).toHaveBeenCalled();
+      done();
+      return Promise.resolve();
+    });
 
     const evento = {
       target: {
@@ -126,9 +130,5 @@ describe('CreateProductComponent', () => {
     component.onSubmitForm();
 
     fixture.detectChanges();
-
-    fixture.whenStable().then(() => {
-      expect(createProductService.save).toHaveBeenCalled();
-    });
   });
 });
