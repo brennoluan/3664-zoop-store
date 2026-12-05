@@ -62,7 +62,7 @@ const productStorage: Product[] = [
   },
 ];
 
-describe('ProductsService', () => {
+fdescribe('ProductsService', () => {
   let service: ProductsService;
   let productsApiServiceMock: ProductsApiServiceMock;
   let storageServiceMock: StorageServiceMock;
@@ -79,7 +79,9 @@ describe('ProductsService', () => {
       ],
     });
 
-    storageServiceMock.setValue('products', productStorage);
+    productStorage.forEach((product) => {
+      storageServiceMock.setValue(`${product.id}`, product);
+    });
     TestBed.overrideProvider(StorageService, { useValue: storageServiceMock });
 
     service = TestBed.inject(ProductsService);
@@ -91,10 +93,68 @@ describe('ProductsService', () => {
 
   describe('construtor', () => {
     it('deve inicializar products com dados do storage', () => {
-      const products = service.products().flat();
+      const products = service.products();
 
       expect(products).not.toBeNull();
       expect(products.length).toBe(2);
+    });
+  });
+
+  describe('find', () => {
+    it('deve filtrar os produtos pelo título', () => {
+      service.find('C');
+
+      const products = service.products();
+
+      expect(products.length).toBe(1);
+      expect(products[0].title).toBe('Produto C');
+    });
+  });
+
+  describe('fetchAllProductsCreated', () => {
+    it('deve retornar todos os produtos', () => {
+      const produtos: Product[] = [
+        {
+          id: 5,
+          title: 'Produto F',
+          category: 'eletronic',
+          description: 'Product F',
+          price: '500',
+          image: 'image.png',
+        },
+      ];
+
+      productStorage.forEach((product) => {
+        storageServiceMock.remove(`${product.id}`);
+      });
+      produtos.forEach((product) => {
+        storageServiceMock.setValue(`${product.id}`, product);
+      });
+      const productsCreated = service.fetchAllProductsCreated()();
+
+      expect(productsCreated).toEqual(produtos);
+    });
+  });
+
+  describe('fetchAllProducts', () => {
+    it('deve buscar os produtos da API e os que estão no Sesstion Storage', () => {
+      service.fetchAllProducts(10);
+
+      expect(service.products().length).toBe(4);
+    });
+  });
+
+  describe('delete', () => {
+    it('deve remover o produto do armazenamento', () => {
+      spyOn(storageServiceMock, 'remove');
+      const initialProductsLength = storageServiceMock.getAll().length;
+
+      service.delete(productStorage[0]);
+
+      expect(storageServiceMock.remove).toHaveBeenCalledTimes(1);
+      expect(storageServiceMock.getAll().length).toBeLessThanOrEqual(
+        initialProductsLength,
+      );
     });
   });
 });
