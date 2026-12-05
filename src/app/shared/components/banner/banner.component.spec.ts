@@ -1,15 +1,6 @@
-import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { BannerComponent } from './banner.component';
-
-@Component({
-  selector: 'app-banner',
-  template: '',
-})
-class MockBannerComponent {
-  @Input() title: string = '';
-}
 
 describe('BannerComponent', () => {
   let component: BannerComponent;
@@ -17,7 +8,7 @@ describe('BannerComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [BannerComponent, MockBannerComponent],
+      imports: [BannerComponent],
     }).compileComponents();
   }));
 
@@ -35,7 +26,7 @@ describe('BannerComponent', () => {
     const titulo = 'Teste de título';
     component.title = titulo;
     fixture.detectChanges();
-    const element = fixture.nativeElement.querySelector('app-banner');
+    const element = fixture.nativeElement.querySelector('h1');
     expect(element.textContent).toContain(titulo);
   });
 });
