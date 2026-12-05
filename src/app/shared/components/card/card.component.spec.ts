@@ -61,7 +61,7 @@ describe('CardComponent', () => {
     component.product = product;
     fixture.detectChanges();
 
-    const spy = spyOn(component.onDelete, 'emit');
+    const spy = jest.spyOn(component.onDelete, 'emit');
 
     component.isManagable = true;
 
@@ -86,7 +86,7 @@ describe('CardComponent', () => {
       image: 'src/samsung-s22.png',
     };
 
-    const spy = spyOn(component.onEdit, 'emit');
+    const spy = jest.spyOn(component.onEdit, 'emit');
     component.product = product;
     component.isManagable = true;
 

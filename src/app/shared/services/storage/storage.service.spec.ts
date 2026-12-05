@@ -38,8 +38,8 @@ describe('StorageService', () => {
     const all = service.getAll<{ id: number }>();
 
     expect(all.length).toBe(2);
-    expect(all).toContain({ id: 1 });
-    expect(all).toContain({ id: 2 });
+    expect(all).toContainEqual({ id: 1 });
+    expect(all).toContainEqual({ id: 2 });
   });
 
   it('deve retornar null em getLastItem quando o sessionStorage estiver vazio', () => {
@@ -55,8 +55,8 @@ describe('StorageService', () => {
   });
 
   it('deve retornar null em getLastItem quando a chave existir mas o valor for nulo', () => {
-    spyOn(Storage.prototype, 'key').and.returnValue('1');
-    spyOn(Storage.prototype, 'getItem').and.returnValue(null);
+    jest.spyOn(Storage.prototype, 'key').mockReturnValue('1');
+    jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
 
     expect(service.getLastItem()).toBeNull();
   });

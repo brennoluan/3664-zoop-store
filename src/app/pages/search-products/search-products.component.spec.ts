@@ -18,6 +18,14 @@ import { ProductsService } from '../../shared/services/products/products.service
 import { StorageService } from '../../shared/services/storage/storage.service';
 import { SearchProductsComponent } from './search-products.component';
 
+if (typeof (globalThis as any).IntersectionObserver === 'undefined') {
+  (globalThis as any).IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
+
 const MODULES = [
   CommonModule,
   InfiniteScrollModule,

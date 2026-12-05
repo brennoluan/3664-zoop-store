@@ -14,6 +14,14 @@ import { StorageService } from '../../shared/services/storage/storage.service';
 import { CreateProductComponent } from './create-product/create-product.component';
 import { Product } from '../../types/product.inteface';
 
+if (typeof (globalThis as any).IntersectionObserver === 'undefined') {
+  (globalThis as any).IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
+
 const productsMock: Product[] = [
   {
     id: 1,
@@ -83,21 +91,24 @@ describe('ManageProductsComponent', () => {
   });
 
   it('deve abrir o diálogo de criação de produto ao chamar onSubscribeProduct', () => {
-    const dialogRefSpy = jasmine.createSpyObj<
-      MatDialogRef<CreateProductComponent>
-    >('MatDialogRef', ['afterClosed']);
-    dialogRefSpy.afterClosed.and.returnValue(of({}));
-    const openSpy = spyOn(dialog, 'open').and.returnValue(dialogRefSpy);
+    const dialogRefMock = {
+      afterClosed: jest.fn().mockReturnValue(of({})),
+    };
+    const openSpy = jest
+      .spyOn(dialog, 'open')
+      .mockReturnValue(
+        dialogRefMock as unknown as MatDialogRef<CreateProductComponent>,
+      );
 
     component.onSubscribeProduct();
 
     expect(openSpy).toHaveBeenCalledWith(CreateProductComponent);
-    expect(dialogRefSpy.afterClosed).toHaveBeenCalled();
+    expect(dialogRefMock.afterClosed).toHaveBeenCalled();
     expect(component.products()).not.toBeNull();
   });
 
   it('deve deletar o produto ao chamar onDelete', () => {
-    spyOn(window, 'confirm').and.returnValue(true);
+    jest.spyOn(window, 'confirm').mockReturnValue(true);
     const mockProduct: Product = {
       id: 1,
       title: 'Produto A',
@@ -138,18 +149,21 @@ describe('ManageProductsComponent', () => {
       price: '10',
       image: 'image.png',
     };
-    const dialogRefSpy = jasmine.createSpyObj<
-      MatDialogRef<CreateProductComponent>
-    >('MatDialogRef', ['afterClosed']);
-    dialogRefSpy.afterClosed.and.returnValue(of({}));
-    const openSpy = spyOn(dialog, 'open').and.returnValue(dialogRefSpy);
+    const dialogRefMock = {
+      afterClosed: jest.fn().mockReturnValue(of({})),
+    };
+    const openSpy = jest
+      .spyOn(dialog, 'open')
+      .mockReturnValue(
+        dialogRefMock as unknown as MatDialogRef<CreateProductComponent>,
+      );
 
     component.onEdit(mockProduct);
 
     expect(openSpy).toHaveBeenCalledWith(CreateProductComponent, {
       data: mockProduct,
     });
-    expect(dialogRefSpy.afterClosed).toHaveBeenCalled();
+    expect(dialogRefMock.afterClosed).toHaveBeenCalled();
     expect(component.products()).not.toBeNull();
   });
 });

@@ -39,7 +39,7 @@ describe('CreateProductComponent', () => {
   let createProductApiService: CreateProductApiService;
 
   const dialogRefMock = {
-    close: jasmine.createSpy('close'),
+    close: jest.fn(),
   };
 
   beforeEach(waitForAsync(() => {
@@ -113,8 +113,8 @@ describe('CreateProductComponent', () => {
     expect(dialogRefMock.close).toHaveBeenCalled();
   });
 
-  it('deve chamar o método save do createProductService ao enviar o formulário', (done: DoneFn) => {
-    const saveSpy = spyOn(createProductService, 'save').and.callFake(() => {
+  it('deve chamar o método save do createProductService ao enviar o formulário', (done: jest.DoneCallback) => {
+    const saveSpy = jest.spyOn(createProductService, 'save').mockImplementation(() => {
       expect(saveSpy).toHaveBeenCalled();
       done();
       return Promise.resolve();
